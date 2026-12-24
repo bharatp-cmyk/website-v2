@@ -18,8 +18,8 @@ function mark() { document.querySelectorAll('#chips button').forEach(b => { cons
 
 /* the picture in the middle */
 function play(k) {
-  now = k; const x = all.get(k); $('scene').innerHTML = k === 'done' ? SCENES.S.done(P.end) : x ? SCENES.S[x[4]](x[5]) : `<p class="none">${P.empty}</p>`;
-  $('name').textContent = x ? x[2] : ''; $('line').textContent = x ? x[3] : ''; mark(); const m = $('scene').querySelector('animateMotion'); if (m && !still) setTimeout(() => m.beginElement?.(), 900);
+  const x = all.get(k); if (!x) k = k || 'globe'; if (!(now === k && !x)) $('scene').innerHTML = x ? SCENES.S[x[4]](x[5]) : SCENES.S.globe(); const world = $('scene').querySelector('.globe:not([data-on])'); if (world) { world.dataset.on = 1; GLOBE.start(world, still); } now = k;
+  $('name').innerHTML = x ? x[2] : k === 'done' ? `<i>${SCENES.tick}</i>${P.end}` : P.globe.title; $('line').textContent = x ? x[3] : P.globe.text; mark(); const m = $('scene').querySelector('animateMotion'); if (m && !still) setTimeout(() => m.beginElement?.(), 900);
 }
 /* the road: one stop for each solution picked */
 function stops() { const s = sorted(); $('stops').innerHTML = s.map(k => `<button class="stn" data-k="${k}" tabindex="-1">${SCENES.icon(all.get(k)[1])}</button>`).join(''); place(); mark(); }
@@ -72,6 +72,6 @@ $('form').addEventListener('submit', e => { e.preventDefault(); const m = $('ema
 phone.addEventListener('change', () => show(step));
 new ResizeObserver(size).observe($('road')); size(); $('token').innerHTML = SCENES.icon('card');
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ picks, step, typed, v: [$('email').value, $('need').value] }));
-const start = d => { if (d?.picks?.length) { picks = d.picks; typed = d.typed; [$('email').value, $('need').value] = d.v; stops(); show(d.step); } else { show(0); P.first.forEach((k, i) => { const f = () => toggle(k); still ? f() : demo.push(setTimeout(f, 700 + i * 2600)); }); } requestAnimationFrame(frame); };
+const start = d => { if (d?.picks?.length) { picks = d.picks; typed = d.typed; [$('email').value, $('need').value] = d.v; stops(); show(d.step); } else { show(0); P.first.forEach((k, i) => { const f = () => toggle(k); still ? f() : demo.push(setTimeout(f, phone.matches ? 500 + i * 500 : 5200 + i * 2600)); }); } requestAnimationFrame(frame); };
 hot?.ready ? hot.ready(start) : start();
 }

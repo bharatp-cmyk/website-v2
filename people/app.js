@@ -17,7 +17,7 @@ const looks = [
 const face = i => `<span class="fc">${ART.person(looks[i % 9], 1)}</span>`, hue = k => colour[k % 8], C = i => `style="--c:${hue(i)}"`;
 const safe = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`).replace(/-/g, '\u2011'), names = [...P.skills], own = names.length, MAX = 8;
 
-let step = 0, far = 0, picks = [], shape = 'pod', t0 = performance.now(), W = 0, H = 0, D = 80, jobs = [], beat = -1, demo = [];
+let extra = 0, step = 0, far = 0, picks = [], shape = 'pod', t0 = performance.now(), W = 0, H = 0, D = 80, jobs = [], beat = -1, demo = [];
 const phone = matchMedia('(max-width:860px)'), seats = new Map(), wanted = () => step === 2 ? shape : '';
 
 /* left side */
@@ -39,11 +39,15 @@ function goBack() { step === 2 && view === 'see' ? look('pick') : show(step - 1,
 function show(n, focus) {
   step = n; far = Math.max(far, n); t0 = performance.now(); beat = -1; B.dataset.step = n; B.dataset.shape = wanted();
   const s = P.steps[n], b = document.querySelector('.body'); $('title').textContent = s.title; $('text').textContent = s.text; $('go').disabled = false;
-  if (n === 0) chipList(); else $('choices').innerHTML = n === 2 ? `<div class="rows">${P.shapes.map(x => `<button class="row" data-shape-id="${x.id}" aria-pressed="${x.id === shape}"><i>${ic(I.tick)}</i><span><b>${x.name}</b><small>${x.text}</small></span></button>`).join('')}</div>` : rows(s.beats);
+  if (n === 0) chipList(); else $('choices').innerHTML = n === 2 ? `<div class="rows">${P.shapes.map(x => `<button class="row" data-shape-id="${x.id}" aria-pressed="${x.id === shape}"><i>${ic(I.tick)}</i><span><b>${x.name}</b><small>${x.text}</small></span></button>`).join('')}</div><div id="count"><b>${P.count.title}</b><div><button data-n="-1" aria-label="${P.count.less}">${ic('M5 12h14')}</button><output aria-live="polite"></output><button data-n="1" aria-label="${P.count.more}">${ic(I.plus)}</button></div></div>` : rows(s.beats);
   b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
   document.querySelectorAll('[data-go]').forEach((x, i) => { x.disabled = i > far; x.classList.toggle('done', i < n); i === n ? x.setAttribute('aria-current', 'step') : x.removeAttribute('aria-current'); });
-  strip(); look(n === 1 ? 'see' : 'pick'); setup(); if (focus) $('title').focus({ preventScroll: true });
+  counter(); strip(); look(n === 1 ? 'see' : 'pick'); setup(); if (focus) $('title').focus({ preventScroll: true });
 }
+
+/* how many people: starts at one for each skill picked */
+const size2 = () => Math.min(P.count.max, picks.length + extra), counts = () => shape !== 'project', said = () => `${size2()}${size2() >= P.count.max ? '+' : ''} ${size2() === 1 ? P.count.one : P.count.many}`;
+function counter() { const e = $('count'); if (!e) return; e.hidden = !counts(); e.querySelector('output').textContent = size2() + (size2() >= P.count.max ? '+' : ''); e.querySelector('[data-n="-1"]').disabled = !extra; e.querySelector('[data-n="1"]').disabled = size2() >= P.count.max; }
 
 /* people on the picture */
 function sync() {
@@ -112,7 +116,7 @@ function frame(now) {
   const list = picks.map(p => seats.get(p)), cp = corePlace(); core = core[0] ? core.map((v, i) => v + (cp[i] - v) * k) : cp;
   list.forEach((s, i) => { const p = place(i); s.x = s.x === undefined ? p[0] : s.x + (p[0] - s.x) * k; s.y = s.y === undefined ? p[1] : s.y + (p[1] - s.y) * k; });
   const at = s => [s.x, s.y], c = $('core').firstChild; c.style.left = core[0] + 'px'; c.style.top = core[1] + 'px'; c.style.opacity = step === 1 ? 0 : 1;
-  const words = step === 2 ? P.shapes.find(x => x.id === shape).core : P.words.team; if (c.textContent !== words) c.textContent = words;
+  const words = step === 2 ? P.shapes.find(x => x.id === shape).core : P.words.team; if (c.dataset.w !== words) { c.dataset.w = words; c.innerHTML = '<span></span><small></small>'; c.firstChild.textContent = words; } const tell = step === 2 && counts() ? said() : ''; if (c.lastChild.textContent !== tell) c.lastChild.textContent = tell;
   const fade = clamp(t / 700), flow = -now / 40; g.globalAlpha = 1;
 
   if (step === 0) list.forEach(s => line(core, at(s), '#a9bfee', 2, [4, 8], flow));
@@ -132,16 +136,17 @@ function frame(now) {
 }
 
 /* taps */
-function toggle(k) { if (picks.includes(k)) picks = picks.filter(x => x !== k); else if (picks.length < MAX) picks.push(k); else return; shape = picks.length === 1 ? 'specialist' : 'pod'; far = 0; sync(); k >= own ? chipList() : chips(); document.querySelectorAll('[data-go]').forEach((x, i) => { x.disabled = i > 0; }); }
+function toggle(k) { if (picks.includes(k)) picks = picks.filter(x => x !== k); else if (picks.length < MAX) picks.push(k); else return; shape = picks.length === 1 ? 'specialist' : 'pod'; far = 0; extra = 0; sync(); k >= own ? chipList() : chips(); document.querySelectorAll('[data-go]').forEach((x, i) => { x.disabled = i > 0; }); }
 function add(text) { const t = text.trim().replace(/\s+/g, ' '); if (!t || picks.length >= MAX) return; let k = names.findIndex(x => x.toLowerCase() === t.toLowerCase()); if (k < 0) k = names.push(t) - 1; if (!picks.includes(k)) toggle(k); $('other').value = ''; $('other').focus({ preventScroll: true }); }
 const stopDemo = () => { demo.forEach(clearTimeout); demo = []; };
 let back = null, typed = false;
-function form(open, full) { B.classList.toggle('form', open); $('card').inert = !open; $('main').inert = document.querySelector('header').inert = open; if (open) { stopDemo(); back = document.activeElement; $('told').textContent = ''; if (!typed) $('need').value = full && picks.length ? `${P.form.need}${picks.map(k => names[k]).join(', ')}, ${P.shapes.find(x => x.id === shape).say}.` : ''; $(full ? 'fname' : 'need').focus({ preventScroll: true }); } else back?.focus?.({ preventScroll: true }); }
+function form(open, full) { B.classList.toggle('form', open); $('card').inert = !open; $('main').inert = document.querySelector('header').inert = open; if (open) { stopDemo(); back = document.activeElement; $('told').textContent = ''; if (!typed) $('need').value = full && picks.length ? `${P.form.need}${step === 2 && counts() ? said() + ' (' + picks.map(k => names[k]).join(', ') + ')' : picks.map(k => names[k]).join(', ')}, ${P.shapes.find(x => x.id === shape).say}.` : ''; $(full ? 'fname' : 'need').focus({ preventScroll: true }); } else back?.focus?.({ preventScroll: true }); }
 $('need').addEventListener('input', () => { typed = $('need').value.trim() !== ''; });
 document.addEventListener('click', e => {
   if (e.target.id === 'scrim') return form(false); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.skill) { stopDemo(); toggle(+d.skill); } if (d.go) { stopDemo(); show(+d.go, true); }
-  if (d.shapeId) { shape = d.shapeId; t0 = performance.now(); B.dataset.shape = shape; document.querySelectorAll('[data-shape-id]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+  if (d.n) { extra += +d.n; counter(); }
+  if (d.shapeId) { shape = d.shapeId; counter(); t0 = performance.now(); B.dataset.shape = shape; document.querySelectorAll('[data-shape-id]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
   if (b.id === 'prev') goBack();
   if (b.id === 'go') { stopDemo(); if (phone.matches && step === 2 && view === 'pick') look('see'); else step < 2 ? show(step + 1, true) : form(true, true); } if (b.id === 'ask') form(true, step > 0); if (b.id === 'back') form(false);
 });
@@ -154,7 +159,7 @@ $('groups').innerHTML = P.groups.map(x => `<div class="group"><b>${x.name}</b><s
 $('core').innerHTML = '<b></b>'; $('ends').innerHTML = `<b>${P.words.start}</b><b>${P.words.end}</b>`;
 phone.addEventListener('change', () => show(step));
 new ResizeObserver(size).observe($('scene')); size();
-const ids = ['need', 'fname', 'forg', 'femail', 'fphone'], hot = window.claude?.hot; hot?.snapshot?.(() => ({ v: ids.map(i => $(i).value), picks: picks.map(k => names[k]), shape, step, typed }));
-const start = d => { if (d?.picks?.length) { picks = d.picks.map(x => names.includes(x) ? names.indexOf(x) : names.push(x) - 1); shape = d.shape; typed = d.typed; far = d.step; d.v.forEach((v, i) => { $(ids[i]).value = v; }); show(d.step); } else { show(0); P.first.forEach((s, i) => { const f = () => toggle(names.indexOf(s)); still ? f() : demo.push(setTimeout(f, 700 + i * 750)); }); } requestAnimationFrame(frame); };
+const ids = ['need', 'fname', 'forg', 'femail', 'fphone'], hot = window.claude?.hot; hot?.snapshot?.(() => ({ v: ids.map(i => $(i).value), picks: picks.map(k => names[k]), shape, step, typed, extra }));
+const start = d => { if (d?.picks?.length) { picks = d.picks.map(x => names.includes(x) ? names.indexOf(x) : names.push(x) - 1); shape = d.shape; extra = d.extra || 0; typed = d.typed; far = d.step; d.v.forEach((v, i) => { $(ids[i]).value = v; }); show(d.step); } else { show(0); P.first.forEach((s, i) => { const f = () => toggle(names.indexOf(s)); still ? f() : demo.push(setTimeout(f, 700 + i * 750)); }); } requestAnimationFrame(frame); };
 hot?.ready ? hot.ready(start) : start();
 }

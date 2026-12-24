@@ -25,6 +25,8 @@ window.PAGE = {
     { id: 'coe', name: 'Centre of Excellence', text: 'Starts small and grows with demand', core: 'Shared Experts', say: 'as a Centre of Excellence' },
     { id: 'project', name: 'Complete Project', text: 'Agreed scope, cost and timeline', core: 'One Team, Start to Finish', say: 'to deliver a complete project' }
   ],
+  /* the counter in the last step. Complete Project has none, because we plan that team */
+  count: { title: 'How Many People?', one: 'person', many: 'people', less: 'One person fewer', more: 'One person more', max: 50 },
   back: 'Back',
   words: { team: 'Your Team', start: 'Your Idea', end: 'Delivered' },
   form: { title: 'Let’s Build Your Team', text: 'Change anything you like, and tell us how to reach you.', question: 'What do you need?', button: 'Send', back: 'Back', need: 'We need: ', missing: 'Please add an email or phone number so we can reply.', note: 'This form is not connected yet, so nothing was sent.' }

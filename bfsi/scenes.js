@@ -20,7 +20,7 @@ window.SCENES = (() => {
     lock: w => `<div class="s-lock"><div class="big">${ic(I.lock)}</div><div class="c">${w.rows.map((x, i) => `<p ${d(.6 + i * .5)}><b>${x}</b><span><i class="ln" style="--d:0s;--w:80%"></i><em>••••••••••</em></span></p>`).join('')}${ok(w.done).replace('class="ok"', 'class="ok" style="--d:2.4s"')}</div></div>`,
     watch: w => `<div class="s-watch">${Array.from({ length: 45 }, (_, i) => `<i class="${i === 24 ? 'hot' : ''}" style="--d:${(i % 9) * .16}s">${ic(I.card)}</i>`).join('')}<div class="scan"></div><span class="tagx">${ic(I.alert)}${w.found}</span></div>`,
     board: w => `<div class="s-board">${Array.from({ length: 12 }, (_, i) => `<div class="c ${i === 6 ? 'hot' : ''}" ${d(i * .06)}><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path pathLength="1" d="${i === 6 ? 'M0 26L25 24 45 20 60 12 78 8 100 3' : `M0 ${18 + i % 3 * 3}L20 ${14 + i % 4 * 2} 40 ${20 - i % 3 * 2} 60 ${13 + i % 2 * 5} 80 ${18 - i % 4} 100 ${14 + i % 3}`}"/></svg></div>`).join('')}<span class="tagx">${ic(I.pulse)}${w.found}</span></div>`,
-    done: w => `<div class="s-done"><i>${ic(I.tick, 2.400)}</i><h2>${w}</h2></div>`
+    globe: () => '<canvas class="globe"></canvas>'
   };
   return { S, icon: n => ic(I[n]), tick: ic(I.tick, 2.6) };
 })();
