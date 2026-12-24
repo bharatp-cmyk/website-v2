@@ -18,10 +18,10 @@ const face = i => `<span class="fc">${ART.person(looks[i % 9], 1)}</span>`, hue 
 const safe = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`).replace(/-/g, '\u2011'), names = [...P.skills], own = names.length, MAX = 8;
 
 let step = 0, far = 0, picks = [], shape = 'pod', t0 = performance.now(), W = 0, H = 0, D = 80, jobs = [], beat = -1, demo = [];
-const seats = new Map(), wanted = () => step === 2 ? shape : '';
+const phone = matchMedia('(max-width:860px)'), seats = new Map(), wanted = () => step === 2 ? shape : '';
 
 /* left side */
-$('ask').textContent = P.ask; $('fT').textContent = P.form.title; $('fP').textContent = P.form.text; $('fQ').textContent = P.form.question; $('send').textContent = P.form.button; $('back').textContent = P.form.back;
+$('ask').textContent = P.ask; $('fT').textContent = P.form.title; $('fP').textContent = P.form.text; $('fQ').textContent = P.form.question; $('send').textContent = P.form.button; $('back').textContent = P.form.back; $('prev').textContent = P.back;
 $('tabs').innerHTML = P.steps.map((s, i) => `<button data-go="${i}">${s.tab}</button>`).join('');
 const rows = b => `<div class="rows">${b.map(x => `<div class="row"><i>${ic(I.tick)}</i><span><b>${x[0]}</b><small>${x[1]}</small></span></div>`).join('')}</div>`;
 function chipList() { $('choices').innerHTML = `<div class="chips">${names.map((k, i) => i < own || picks.includes(i) ? `<button data-skill="${i}" ${C(i)}>${safe(k)}</button>` : '').join('')}<form id="more"><input id="other" maxlength="28" autocomplete="off" placeholder="${P.other.label}" aria-label="${P.other.label}"><button aria-label="${P.other.add}">${ic(I.plus)}</button></form></div><p id="full" role="status"></p>`; chips(); }
@@ -32,13 +32,17 @@ function strip() {
     : step === 2 ? `<div class="logos" role="img" aria-label="${P.logos.join(', ')}">${set}${set}</div>` : '';
 }
 function light(n) { if (n === beat) return; beat = n; document.querySelectorAll('div.row').forEach((r, i) => r.classList.toggle('on', i <= n)); }
+/* phones show one screen at a time: 'pick' to decide, 'see' to watch */
+let view = '';
+function look(v) { view = B.dataset.view = v; t0 = performance.now(); const s = P.steps[step]; $('go').textContent = phone.matches && step === 2 && v === 'pick' ? s.see : s.button; $('prev').hidden = !step; size(); }
+function goBack() { step === 2 && view === 'see' ? look('pick') : show(step - 1, true); }
 function show(n, focus) {
   step = n; far = Math.max(far, n); t0 = performance.now(); beat = -1; B.dataset.step = n; B.dataset.shape = wanted();
-  const s = P.steps[n], b = document.querySelector('.body'); $('title').textContent = s.title; $('text').textContent = s.text; $('go').textContent = s.button; $('go').disabled = false;
+  const s = P.steps[n], b = document.querySelector('.body'); $('title').textContent = s.title; $('text').textContent = s.text; $('go').disabled = false;
   if (n === 0) chipList(); else $('choices').innerHTML = n === 2 ? `<div class="rows">${P.shapes.map(x => `<button class="row" data-shape-id="${x.id}" aria-pressed="${x.id === shape}"><i>${ic(I.tick)}</i><span><b>${x.name}</b><small>${x.text}</small></span></button>`).join('')}</div>` : rows(s.beats);
   b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
   document.querySelectorAll('[data-go]').forEach((x, i) => { x.disabled = i > far; x.classList.toggle('done', i < n); i === n ? x.setAttribute('aria-current', 'step') : x.removeAttribute('aria-current'); });
-  strip(); size(); setup(); if (focus) $('title').focus({ preventScroll: true });
+  strip(); look(n === 1 ? 'see' : 'pick'); setup(); if (focus) $('title').focus({ preventScroll: true });
 }
 
 /* people on the picture */
@@ -53,20 +57,21 @@ function setup() {
   picks.forEach((k, i) => { const j = { s: seats.get(k), k, i, lane: picks.length === 1 ? 1 : i % 3 }; j.reel = document.createElement('div'); j.reel.className = 'reel'; j.reel.innerHTML = [0, 1, 2, 3, 4].map(x => face(k + x * 2 + 1)).join(''); j.tag = document.createElement('u'); j.tag.className = 'tag'; j.s.el.append(j.reel, j.tag); jobs.push(j); });
 }
 const ring = (n, i, cx, cy, rx, ry, from = -90) => { const a = (from + i * 360 / n) * Math.PI / 180; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; };
-const grid = n => { const c = n < 5 ? n : Math.ceil(n / 2); return [c, Math.ceil(n / c)]; };
+const grid = n => { const c = W < 500 ? Math.min(2, n) : n < 5 ? n : Math.ceil(n / 2); return [c, Math.ceil(n / c)]; };
 function place(i) {
   const n = picks.length, w = wanted();
-  if (step === 1) { const [c, rows] = grid(n), row = Math.floor(i / c), m = row === rows - 1 ? n - c * row : c; return [W * (.5 + (i % c - (m - 1) / 2) * Math.min(.23, .88 / c)), H * (rows === 1 ? .45 : .24 + row * .47)]; }
+  if (step === 1) { const [c, rows] = grid(n), row = Math.floor(i / c), m = row === rows - 1 ? n - c * row : c; if (W < 500) return [W * (.5 + (i % c - (m - 1) / 2) * .48), H * (rows === 1 ? .42 : rows === 2 ? .2 + row * .44 : .1 + row * .69 / (rows - 1))]; return [W * (.5 + (i % c - (m - 1) / 2) * Math.min(.23, .88 / c)), H * (rows === 1 ? .45 : .24 + row * .47)]; }
+  if (w === 'project' && W < 500 && n > 1) { const c = n < 5 ? n : Math.ceil(n / 2), rows = Math.ceil(n / c), row = Math.floor(i / c), m = row === rows - 1 ? n - c * row : c; return [W * (.5 + (i % c - (m - 1) / 2) * .21), H * (rows === 1 ? .47 : .37 + row * .19)]; }
   if (w === 'project') return [W * (n === 1 ? .5 : .5 + (i / (n - 1) - .5) * Math.min(.7, n * .14)), H * .5];
   if (w === 'specialist') { const m = n + (n > 5 ? 3 : 5); return ring(m, Math.round(i * m / n), W * .5, H * .48, W * .31, H * .32); }
-  if (w === 'coe') return n === 1 ? [W * .5, H * .37] : ring(n, i, W * .5, H * .5, W * .155, H * .19);
-  return n === 1 ? [W * .64, H * .49] : ring(n, i, W * .5, H * .47, W * .28, H * .3, n === 2 ? 180 : -90);
+  if (w === 'coe') return n === 1 ? [W * .5, H * .37] : ring(n, i, W * .5, H * .5, W * (W < 500 ? .235 : .155), H * (W < 500 ? .17 : .19));
+  return n === 1 ? [W * .64, H * .49] : ring(n, i, W * .5, H * .47, W * (W < 500 ? .33 : .28), H * .3, n === 2 ? 180 : -90);
 }
 function corePlace() { const w = wanted(), n = picks.length; return w === 'project' ? [W * .5, H * .15] : w === 'coe' ? [W * .5, H * .5] : [W * (n === 1 && w !== 'specialist' ? .36 : .5), H * (n === 1 && w !== 'specialist' ? .49 : .475)]; }
 
 /* dots: every dot is a person looking for the right team */
 const cv = $('cv'), g = cv.getContext('2d'), dots = Array.from({ length: innerWidth < 860 ? 130 : 300 }, (_, i) => ({ k: i % 10, a: Math.random() * 6.300, o: Math.random(), x: Math.random(), y: Math.random(), f: 0, sp: .5 + Math.random(), q: Math.random() }));
-function size() { const r = $('scene').getBoundingClientRect(), z = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * z; cv.height = H * z; g.setTransform(z, 0, 0, z, 0, 0); D = Math.max(32, Math.min(96, W * .084, H * .118)); unit(); const [a, b] = $('ends').children; a.style.left = W * (W < 500 ? .22 : .165) + "px"; b.style.left = W * (W < 500 ? .78 : .835) + 'px'; a.style.top = b.style.top = H * .79 + 'px'; }
+function size() { const r = $('scene').getBoundingClientRect(), z = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * z; cv.height = H * z; g.setTransform(z, 0, 0, z, 0, 0); D = W < 500 ? Math.min(58, W * .15, H * .11) : Math.max(32, Math.min(96, W * .084, H * .118)); unit(); const [a, b] = $('ends').children; a.style.left = W * (W < 500 ? .22 : .165) + "px"; b.style.left = W * (W < 500 ? .78 : .835) + 'px'; a.style.top = b.style.top = H * .79 + 'px'; }
 const unit = () => $('scene').style.setProperty('--d', D * (step === 1 ? 1.15 : picks.length > 6 ? .82 : 1) + 'px');
 const line = (a, b, c, w = 2, dash = [], off = 0) => { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash); g.lineDashOffset = off; g.stroke(); g.setLineDash([]); };
 const body = (x, y, r, c = '#a9badd') => { g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#c6d4f0'; g.lineWidth = 2; g.stroke(); g.save(); g.beginPath(); g.arc(x, y, r - 1, 0, 7); g.clip(); g.fillStyle = c; g.beginPath(); g.arc(x, y - r * .2, r * .34, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + r * .85, r * .68, r * .62, 0, 0, 7); g.fill(); g.restore(); };
@@ -76,19 +81,19 @@ const curve = (a, b, t) => { const m = (a[0] + b[0]) / 2, u = 1 - t; return [u *
 /* the People step: three crowds narrow down to the right people, then every seat finds its person */
 const NARROW = 4600, crew = [0, 1, 2].map(l => Array.from({ length: 28 }, (_, i) => ({ c: i % 7, r: Math.floor(i / 7), rank: (i * 11 + l * 5) % 28 })));
 function people(t, at) {
-  const rad = Math.min(W * .0165, H * .04), gx = Math.min(W * .038, rad * 2.6), gy = rad * 2.75, gone = clamp((t - NARROW - 250) / 600), y0 = H * .45;
+  const tall = W < 500, rad = tall ? Math.min(W * .026, H * .0165) : Math.min(W * .0165, H * .04), gx = tall ? rad * 3.4 : Math.min(W * .038, rad * 2.6), gy = rad * (tall ? 2.6 : 2.75), gone = clamp((t - NARROW - 250) / 600), hw = tall ? gx * 4 : W * .142;
   crew.forEach((all, l) => {
-    const cx = W * [.19, .5, .81][l], stops = P.groups[l].stops, mine = jobs.filter(j => j.lane === l), S = stops.length, v = clamp((t - 500) / (NARROW - 500)) * S, now = Math.min(S - 1, Math.floor(v)), part = v - now, show = 1 - gone;
+    const cx = tall ? W * .5 : W * [.19, .5, .81][l], y0 = H * (tall ? [.14, .46, .78][l] : .45), stops = P.groups[l].stops, mine = jobs.filter(j => j.lane === l), S = stops.length, v = clamp((t - 500) / (NARROW - 500)) * S, now = Math.min(S - 1, Math.floor(v)), part = v - now, show = 1 - gone;
     if (show > 0) {
-      g.globalAlpha = show; g.fillStyle = '#ffffffc4'; g.strokeStyle = '#d5e0f8'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(cx - W * .142, y0 - gy * 2.4, W * .284, gy * 4.8, 18); g.fill(); g.stroke();
-      if (t > 500 && t < NARROW) { const x = cx - W * .135 + W * .27 * ease(clamp(part)), q = g.createLinearGradient(x - 46, 0, x + 4, 0); q.addColorStop(0, '#0751ff00'); q.addColorStop(1, '#0751ff30'); g.fillStyle = q; g.fillRect(Math.max(x - 46, cx - W * .14), y0 - gy * 2.35, Math.min(50, x + 4 - cx + W * .14), gy * 4.7); }
+      g.globalAlpha = show; g.fillStyle = '#ffffffc4'; g.strokeStyle = '#d5e0f8'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(cx - hw, y0 - gy * 2.4, hw * 2, gy * 4.8, 18); g.fill(); g.stroke();
+      if (t > 500 && t < NARROW) { const x = cx - hw * .95 + hw * 1.9 * ease(clamp(part)), q = g.createLinearGradient(x - 46, 0, x + 4, 0); q.addColorStop(0, '#0751ff00'); q.addColorStop(1, '#0751ff30'); g.fillStyle = q; g.fillRect(Math.max(x - 46, cx - hw), y0 - gy * 2.35, Math.min(50, x + 4 - cx + hw), gy * 4.7); }
     }
     all.forEach(p => {
       const x = cx + (p.c - 3) * gx, y = y0 + (p.r - 1.5) * gy, passed = now + (part > (p.c + .5) / 7 ? 1 : 0), on = p.rank < Math.ceil(28 - (28 - mine.length) * passed / S), j = mine[p.rank]; if (t < 60) p.f = 1; p.f += ((on ? 1 : .16) - p.f) * (still ? 1 : .12);
       if (j && t > NARROW) { const q = ease(clamp((t - NARROW - j.i * 60) / 900)), xy = curve([x, y], at(j.s), q); g.globalAlpha = 1 - clamp((q - .8) / .2); if (q < 1) body(...xy, rad + (D * .5 - rad) * q, hue(j.k)); } else if (show > 0) { g.globalAlpha = p.f * show; body(x, y, rad, on ? ['#3f78ff', '#9168f5', '#2ab3d6'][l] : '#a9badd'); }
       g.globalAlpha = 1;
     });
-    const e = $('groups').children[l]; e.style.left = cx + 'px'; e.style.top = y0 + gy * 2.4 + 14 + 'px'; e.style.opacity = show; const say = e.children[1]; if (say.textContent !== stops[now]) { say.textContent = stops[now]; e.children[2].innerHTML = stops.map((_, i) => `<i${i <= now ? ' class="on"' : ''}></i>`).join(''); }
+    const e = $('groups').children[l]; e.style.left = cx + 'px'; e.style.top = y0 + gy * 2.4 + (tall ? 8 : 14) + 'px'; e.style.opacity = show; const say = e.children[1]; if (say.textContent !== stops[now]) { say.textContent = stops[now]; e.children[2].innerHTML = stops.map((_, i) => `<i${i <= now ? ' class="on"' : ''}></i>`).join(''); }
   });
   let done = 0;
   jobs.forEach(j => {
@@ -114,7 +119,7 @@ function frame(now) {
   if (step === 1) people(t, at);
   if (w === 'pod') { g.globalAlpha = fade; list.forEach((s, i) => { line(core, at(s), '#0751ff66', 2.5); if (n > 2) line(at(s), at(list[(i + 1) % n]), '#9966ff', 2.5, [11, 9], flow); }); g.globalAlpha = 1; }
   if (w === 'specialist') { const m = n + (n > 5 ? 3 : 5), used = list.map((_, i) => Math.round(i * m / n)); g.globalAlpha = fade; const all = Array.from({ length: m }, (_, i) => used.includes(i) ? at(list[used.indexOf(i)]) : ring(m, i, W * .5, H * .48, W * .31, H * .32)); all.forEach((p, i) => { line(p, all[(i + 1) % m], '#b9c8e8', 2.5); line(core, p, used.includes(i) ? '#0751ff80' : '#d5dff3', 2.5); }); all.forEach((p, i) => used.includes(i) || body(...p, D * .4)); g.globalAlpha = 1; }
-  if (w === 'coe') { g.globalAlpha = fade; for (let i = 0; i < 6; i++) { const p = ring(6, i, W * .5, H * .5, W * .37, H * .36, -60), v = (now / 1700 + i * .17) % 1; line(core, p, '#b4c8f4', 2.5); g.fillStyle = '#0751ff'; const z = .42 + v * .5; g.beginPath(); g.arc(core[0] + (p[0] - core[0]) * z, core[1] + (p[1] - core[1]) * z, 5, 0, 7); g.fill(); body(p[0] - D * .36, p[1] + D * .06, D * .27); body(p[0] + D * .36, p[1] + D * .06, D * .27); body(p[0], p[1] - D * .08, D * .33, '#8ba1d2'); } g.fillStyle = '#ffffffd9'; g.beginPath(); g.ellipse(core[0], core[1], W * .155 + D * .74, H * .19 + D * .74, 0, 0, 7); g.fill(); g.strokeStyle = '#0751ff'; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1; }
+  if (w === 'coe') { g.globalAlpha = fade; for (let i = 0; i < 6; i++) { const p = W < 500 ? [W * [.18, .5, .82][i % 3], H * (i < 3 ? .09 : .91)] : ring(6, i, W * .5, H * .5, W * .37, H * .36, -60), v = (now / 1700 + i * .17) % 1; line(core, p, '#b4c8f4', 2.5); g.fillStyle = '#0751ff'; const z = .42 + v * .5; g.beginPath(); g.arc(core[0] + (p[0] - core[0]) * z, core[1] + (p[1] - core[1]) * z, 5, 0, 7); g.fill(); body(p[0] - D * .36, p[1] + D * .06, D * .27); body(p[0] + D * .36, p[1] + D * .06, D * .27); body(p[0], p[1] - D * .08, D * .33, '#8ba1d2'); } g.fillStyle = '#ffffffd9'; g.beginPath(); g.ellipse(core[0], core[1], W * (W < 500 ? .235 : .155) + D * .74, H * (W < 500 ? .17 : .19) + D * .74, 0, 0, 7); g.fill(); g.strokeStyle = '#0751ff'; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1; }
   if (w === 'project') { g.globalAlpha = fade; const y = H * .71, a = W * .14, b = W * .86, v = a + (b - a) * (still ? 1 : ease(clamp((t - 500) / 3200))); g.fillStyle = '#ffffffb3'; g.strokeStyle = '#0751ff'; g.lineWidth = 3; g.beginPath(); g.roundRect(W * .08, H * .27, W * .84, H * .6, 22); g.fill(); g.stroke(); g.lineCap = 'round'; line([a, y], [b, y], '#d3dff7', 9); line([a, y], [v, y], '#0751ff', 9); g.lineCap = 'butt'; g.fillStyle = v > b - 4 ? '#17a86a' : '#c9d7f5'; g.beginPath(); g.arc(b, y, 14, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(b - 7, y); g.lineTo(b - 2, y + 5); g.lineTo(b + 7, y - 5); g.stroke(); g.globalAlpha = 1; }
   dots.forEach(d => {
     const s = step === 0 && d.k < n ? list[d.k] : null; let tx, ty, f, r = 3.2;
@@ -137,7 +142,8 @@ document.addEventListener('click', e => {
   if (e.target.id === 'scrim') return form(false); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.skill) { stopDemo(); toggle(+d.skill); } if (d.go) { stopDemo(); show(+d.go, true); }
   if (d.shapeId) { shape = d.shapeId; t0 = performance.now(); B.dataset.shape = shape; document.querySelectorAll('[data-shape-id]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
-  if (b.id === 'go') { stopDemo(); step < 2 ? show(step + 1, true) : form(true, true); } if (b.id === 'ask') form(true, step > 0); if (b.id === 'back') form(false);
+  if (b.id === 'prev') goBack();
+  if (b.id === 'go') { stopDemo(); if (phone.matches && step === 2 && view === 'pick') look('see'); else step < 2 ? show(step + 1, true) : form(true, true); } if (b.id === 'ask') form(true, step > 0); if (b.id === 'back') form(false);
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && B.classList.contains('form')) form(false); });
 document.addEventListener('focusin', e => { if (e.target.id === 'other') stopDemo(); });
@@ -146,6 +152,7 @@ $('form').addEventListener('submit', e => { e.preventDefault(); const m = $('fem
 
 $('groups').innerHTML = P.groups.map(x => `<div class="group"><b>${x.name}</b><span></span><p></p></div>`).join('');
 $('core').innerHTML = '<b></b>'; $('ends').innerHTML = `<b>${P.words.start}</b><b>${P.words.end}</b>`;
+phone.addEventListener('change', () => show(step));
 new ResizeObserver(size).observe($('scene')); size();
 const ids = ['need', 'fname', 'forg', 'femail', 'fphone'], hot = window.claude?.hot; hot?.snapshot?.(() => ({ v: ids.map(i => $(i).value), picks: picks.map(k => names[k]), shape, step, typed }));
 const start = d => { if (d?.picks?.length) { picks = d.picks.map(x => names.includes(x) ? names.indexOf(x) : names.push(x) - 1); shape = d.shape; typed = d.typed; far = d.step; d.v.forEach((v, i) => { $(ids[i]).value = v; }); show(d.step); } else { show(0); P.first.forEach((s, i) => { const f = () => toggle(names.indexOf(s)); still ? f() : demo.push(setTimeout(f, 700 + i * 750)); }); } requestAnimationFrame(frame); };

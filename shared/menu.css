@@ -4,4 +4,4 @@ header .menu a{font:600 15px/1 "Public Sans",Arial,sans-serif;color:#33405f;text
 header .menu a:hover{background:#eef4ff}header .menu [aria-current]{color:#0751ff;background:#eaf1ff}
 header .menu a:focus-visible{outline:3px solid #9966ff;outline-offset:2px}
 header .line{white-space:nowrap}
-@media(max-width:860px){header .line{padding:7px 11px}header .menu{gap:0;margin-right:6px}header .menu a{padding:11px 8px;font-size:14px}}
+@media(max-width:860px){header .line{padding:7px 10px;font-size:14px;height:auto}body{grid-template-columns:minmax(0,1fr)}header,body>header{padding-inline:14px}header img{height:29px!important;flex:none}header .menu{gap:0;margin:0 5px 0 auto}header .menu a{padding:11px 6px;font-size:13.5px}}

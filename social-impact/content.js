@@ -53,6 +53,7 @@ window.STORY = {
     { name: 'Town spice shop', km: 45, alone: 10700, shared: 11300, x: 58, y: 77 },
     { name: 'City wholesaler', km: 110, alone: 10100, shared: 12433, x: 82, y: 30 }
   ],
+  next: 'Next',   /* phones: the button under each big picture */
   ask: 'Ask Us',
   end: { title: 'Tell Us About Your Programme', text: 'Who do you serve, and where do they get stuck? Share a few details and we will reply.', question: 'What would you like to know from us?', button: 'Send', back: 'Back', note: 'This form is not connected yet, so nothing was sent.' }
 };

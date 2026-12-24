@@ -94,6 +94,8 @@ function draw(n) {
     $('lock').className = 'lock'; $('lock').setAttribute('aria-label', 'Open the app'); $('lock').innerHTML = `<span class="clk">9:41</span><span class="day">Wednesday, 23 December</span>${tell.alert ? `<span class="al">${face(tell.alert[2])}<span><b>${tell.alert[0]}</b>${tell.alert[1]}</span></span>` : `<span class="app"><i>${shop[0].replace('<svg', '<svg fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"')}</i>My Business</span>`}`;
     const h = voice ? 9500 : 5200; wait(() => $('lock').classList.add('hit'), h); wait(next, h + 550); return;
   }
+  /* phones show one screen at a time: first what happened, then her phone. Her first listing starts on the phone. */
+  const small = innerWidth <= 860; B.dataset.m = small && k !== 'item' ? 'see' : 'do'; $('nxT').textContent = m.note; $('seen').textContent = T.next;
   $('own').innerHTML = `${face(m.role)}<q>${m.me}</q>`; $('ph').innerHTML = phone[k]();
   const busy = busyFor[k], y = $('say'); y.classList.add('wait'); $('sayT').textContent = m.note; $('tap').textContent = m.tap || ''; $('tap').hidden = !m.tap; $('tap').disabled = true; wait(() => { $('tap').disabled = false; y.classList.remove('wait'); speak(m.note); if (B.dataset.mode === 'run' && document.activeElement === B) $('tap').focus({ preventScroll: true }); }, busy);
   const [sc, t1, t2] = web[k]; document.querySelectorAll('.sc').forEach(e => e.classList.toggle('on', e.id === sc)); $('wt').textContent = innerWidth <= 860 && k === 'home' ? T.ecosystem : t1; $('wr').textContent = innerWidth <= 860 ? '' : t2;
@@ -113,7 +115,7 @@ function draw(n) {
   if (k === 'helped') { along($('cd'), $('cl0'), 1000, 300); wait(() => { $('cp0').classList.add('ok'); $('cl0').classList.add('ok'); $('cp0').querySelector('small').textContent = 'Helped'; $('cp1').classList.add('nx'); $('cn').textContent = 3; $('ct').textContent = 17; }, 1350); }
   $('pmap').classList.toggle('stuck', k === 'gap');
   document.querySelectorAll('[data-n]').forEach(e => { const q = +e.dataset.n; e.textContent = q.toLocaleString('en-IN'); if (k === 'results') wait(() => { e.textContent = (q + 1).toLocaleString('en-IN'); }, 2300); });
-  if (!m.tap && B.dataset.mode === 'run') wait(next, busy + (voice ? 9000 : 6500)); /* the last moment moves on by itself */
+  if (!m.tap && B.dataset.mode === 'run' && !small) wait(next, busy + (voice ? 9000 : 6500)); /* the last moment moves on by itself */
   else if (auto && B.dataset.mode === 'run') wait(next, busy + (voice ? 7000 : 3800));
 }
 /* the story can be heard as well as read */
@@ -137,7 +139,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'begin') begin(); if (b.id === 'close') { opening(); $('begin').focus({ preventScroll: true }); } if (b.id === 'lock' || 'next' in b.dataset) next();
   if (b.id === 'voice') { voice = !voice; b.setAttribute('aria-pressed', voice); const m = M[s], t = T.tell[m.id === 'intro' ? m.role : m.id]; speak(t ? `${t.title}. ${t.text} ${t.then}` : m.note); }
-  if (b.id === 'tap') { setAuto(false); next(); }
+  if (b.id === 'tap') { setAuto(false); next(); } if (b.id === 'seen') { if (!M[s].tap) next(); else { B.dataset.m = 'do'; $('tap').focus({ preventScroll: true }); } }
   if (b.dataset.role) { setAuto(false); draw(firstOf(b.dataset.role)); }
   if (b.id === 'talk') finish(); if (b.id === 'fAgain') begin(); if (b.id === 'fGo') finish(); if (b.id === 'again') { mode('run'); draw(last); }
   if (b.id === 'auto') { setAuto(!auto); if (auto) (M[s].note ? next() : draw(s)); else draw(s); }

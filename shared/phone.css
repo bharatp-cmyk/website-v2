@@ -1,0 +1,12 @@
+/* On phones, People and BFSI show one screen at a time: decide first ("pick"), then watch ("see"). Laptops show both side by side. */
+.foot{display:flex;gap:10px}#prev{display:none}
+@media(max-width:860px){
+ input,textarea,#more input{font-size:16px}header{padding:10px 14px}
+ main{display:flex;flex-direction:column;gap:12px;padding:6px 18px 14px}.panel,.body{display:contents}
+ h1{order:1;font-size:26px}#text{order:2;font-size:16px;margin-top:-4px}#choices{order:3;flex:1;min-height:0;overflow-y:auto;padding:4px 2px;margin:0 -2px}.stage{order:4;min-height:0;border-radius:20px;margin:0 -8px}.foot{order:5}#tabs{order:6;gap:6px}#tabs button{padding:6px 0 0;font-size:13px}
+ .foot #go{flex:1;padding:14px;font-size:16.5px}#prev{display:block;border:1.5px solid var(--rule);background:#fff;border-radius:13px;padding:0 20px;font-weight:650;font-size:15.5px;color:#33405f}#prev[hidden]{display:none}
+ .chips{gap:9px}.chips button{padding:10px 13px;font-size:15px;border-radius:12px}.rows{gap:10px}.row{padding:14px 15px}.row b{font-size:17px}.row small{font-size:14.5px}
+ [data-view=pick] .stage{flex:none;background:none;box-shadow:none;border-radius:0;display:block}
+ [data-view=see] :is(#text,#choices){display:none}[data-view=see] .stage{flex:1}
+}
+@media(max-width:860px) and (max-height:700px){main{gap:9px}h1{font-size:23px}.chips{gap:7px}.chips button{padding:7px 11px;font-size:14px}.rows{gap:8px}.row{padding:9px 13px}#text{font-size:15px}}

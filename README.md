@@ -6,6 +6,7 @@ Each landing page has its own folder. A push to `main` publishes the site.
 |---|---|
 | Social Impact | `social-impact/` |
 | People | `people/` |
+| BFSI | `bfsi/` |
 
 To change words, prices or steps on a page, edit only its `content.js`.
 
