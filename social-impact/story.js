@@ -125,10 +125,11 @@ if (!('speechSynthesis' in window)) $('voice').hidden = true;
 /* moves a marker along a route, whatever size the map is */
 function along(el, path, ms, delay = 0, back, stay) {
   const L = path.getTotalLength(), f = Array.from({ length: 41 }, (_, i) => { const q = path.getPointAtLength(L * (back ? 40 - i : i) / 40); return { left: q.x / 10 + '%', top: q.y / 6 + '%', opacity: i && (stay || i < 40) ? 1 : 0 }; });
-  el.animate(f, { duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : ms, delay, easing: 'ease-in-out', fill: stay ? 'forwards' : 'none' });
+  el.animate(f, { duration: MOTION.still || MOTION.hold ? 1 : ms, delay, easing: 'ease-in-out', fill: stay ? 'forwards' : 'none' });
 }
 function mode(m) { B.dataset.mode = m; clearInterval(loop); $('win').inert = m === 'open'; $('stage').inert = m !== 'run'; $('open').inert = m !== 'open'; $('end').inert = m !== 'end'; $('fin').inert = m !== 'run'; }
-function opening() { setAuto(false); mode('open'); speak(''); let i = 0; const L = ['offers', 'share', 'home'].map(at); draw(L[0]); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) loop = setInterval(() => { if (!document.hidden) draw(L[++i % 3]); }, 5000); }
+function opening() { setAuto(false); mode('open'); speak(''); let i = 0; const L = ['offers', 'share', 'home'].map(at); draw(L[0]); const turn = () => { if (!document.hidden) draw(L[++i % 3]); }, first = MOTION.hold; MOTION.start(() => { if (B.dataset.mode !== 'open') return; if (first) turn(); loop = setInterval(turn, 5000); }); }
+MOTION.onstill = () => { clearInterval(loop); if (B.dataset.mode === 'open') draw(at('share')); };
 function begin() { mode('run'); draw(0); }
 function finish() { if (B.dataset.mode === 'open') draw(last); stop(); speak(''); mode('end'); $('told').textContent = ''; $('fask').focus({ preventScroll: true }); }
 function next() { s < last ? draw(s + 1) : finish(); }

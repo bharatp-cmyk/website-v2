@@ -5,3 +5,6 @@ header .menu a:hover{background:#eef4ff}header .menu [aria-current]{color:#0751f
 header .menu a:focus-visible{outline:3px solid #9966ff;outline-offset:2px}
 header .line{white-space:nowrap}
 @media(max-width:860px){header .line{padding:7px 10px;font-size:14px;height:auto}body{grid-template-columns:minmax(0,1fr)}header,body>header{padding-inline:14px}header img{height:29px!important;flex:none}header .menu{gap:0;margin:0 5px 0 auto}header .menu a{padding:11px 6px;font-size:13.5px}}
+/* see motion.js: before the start, and after "View without animation" */
+:is(.motion-still,.motion-hold) :is(*,*::before,*::after){animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}
+#calm{order:7;justify-self:start;align-self:center;border:0;background:none;padding:4px 2px;font:500 13.5px "Public Sans",Arial,sans-serif;color:#55607e;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#calm:focus-visible{outline:3px solid #9966ff}.motion-still #calm{visibility:hidden}.open #calm{align-self:flex-start}

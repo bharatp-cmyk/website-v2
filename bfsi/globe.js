@@ -10,10 +10,10 @@ window.GLOBE = (() => {
     let i, j, w; do { i = pick(P.length); j = pick(P.length); w = Math.acos(Math.min(1, P[i][0] * P[j][0] + P[i][1] * P[j][1] + P[i][2] * P[j][2])); } while (i === j || w < .45 || w > 1.9 || !side(P[i]) && !side(P[j]));
     return { i, j, t0, ms: 2300 + w * 900, pts: Array.from({ length: 61 }, (_, k) => { const t = k / 60, m = Math.sin((1 - t) * w) / Math.sin(w), n = Math.sin(t * w) / Math.sin(w), up = 1 + .13 * w * Math.sin(Math.PI * t); return P[i].map((v, q) => (v * m + P[j][q] * n) * up); }) };
   }
-  function start(cv, still) {
-    const g = cv.getContext('2d'), t0 = performance.now(); let hops = null;
+  function start(cv) {
+    const g = cv.getContext('2d'), t0 = performance.now() + MOTION.left(); let hops = null;
     (function frame(now) {
-      if (!cv.isConnected) return; const W = cv.clientWidth, H = cv.clientHeight, z = Math.min(2, devicePixelRatio || 1);
+      if (!cv.isConnected) return; const still = MOTION.still; const W = cv.clientWidth, H = cv.clientHeight, z = Math.min(2, devicePixelRatio || 1);
       if (cv.width !== Math.round(W * z) || cv.height !== Math.round(H * z)) { cv.width = Math.round(W * z); cv.height = Math.round(H * z); }
       g.setTransform(z, 0, 0, z, 0, 0); g.clearRect(0, 0, W, H);
       const S = Math.min(W * .44, H * .42), cx = W / 2, cy = H / 2, T = still ? 0 : Math.max(0, now - t0), turn = (still ? -110 : -112 + T / 46) * R, c = Math.cos(turn), s = Math.sin(turn), ct = Math.cos(12 * R), st = Math.sin(12 * R);
@@ -31,7 +31,7 @@ window.GLOBE = (() => {
         const ring = (q, f) => { if (q[2] < .05 || f <= 0 || f >= 1) return; g.globalAlpha = 1 - f; g.strokeStyle = '#0751ff'; g.lineWidth = 2; g.beginPath(); g.arc(q[0], q[1], 4 + f * S * .1, 0, 7); g.stroke(); }; ring(pts[0], p * 3); ring(pts[60], (p - 1) / .35);
         const q = pts[head]; if (p < 1 && seen(q)) { g.globalAlpha = 1; g.fillStyle = '#0b1533'; g.beginPath(); g.roundRect(q[0] - 8, q[1] - 5.500, 16, 11, 3); g.fill(); g.fillStyle = '#fff'; g.fillRect(q[0] - 8, q[1] - 2.200, 16, 2); } g.globalAlpha = 1;
       });
-      if (!still) requestAnimationFrame(frame);
+      requestAnimationFrame(frame);
     })(performance.now());
   }
   return { start };
