@@ -29,8 +29,8 @@ window.PAGE = {
   prev: 'Back',
   start: 'Payment Request',
   end: 'Settled and Reconciled',
-  /* the globe, shown when the page opens and again at the end: name, latitude, longitude */
-  globe: { title: 'Payments, Wherever You Work', text: 'Teams in India, the United States and Australia.', places: [['India', 12.97, 77.59], ['United States', 41.76, -88.32], ['Australia', -37.65, 145.03]] },
+  /* the globe, shown when the page opens and again at the end */
+  globe: { title: 'Payments, Wherever You Work', text: 'We deliver across the globe.' },
   clientsTitle: 'We Have Worked With',
   clients: [['boost-payment-solutions', 'Boost Payment Solutions'], ['passport', 'Passport'], ['muthoot-fincorp', 'Muthoot Fincorp'], ['bharat-financial-inclusion', 'Bharat Financial Inclusion']],
   form: { title: 'Get a POC Demo', text: 'Leave your work email, and we will show you how this could work for you.', email: 'Work Email', question: 'What would you like to see?', button: 'Request My Demo', back: 'Back', need: 'I would like to see: ', missing: 'Please add your work email so we can reply.', note: 'This form is not connected yet, so nothing was sent.' }
