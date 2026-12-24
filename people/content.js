@@ -1,7 +1,6 @@
 /* PEOPLE PAGE: everything that changes lives here. How it moves is in app.js. */
 window.PAGE = {
   ask: 'Ask Us',
-  first: ['Data Engineer', 'AI Engineer', 'Solution Designer'],   /* tapped by themselves when the page opens */
   skills: ['Data Engineer', 'AI Engineer', 'Data Scientist', 'Data Analyst', 'Business Analyst', 'Solution Designer', 'Full-Stack Developer', 'Quality Engineer'],
   /* tool logos shown in the last step: one file each in the logos folder */
   logos: ['snowflake', 'claude', 'databricks', 'aws', 'powerbi', 'openai', 'kafka', 'python', 'azure', 'gemini', 'tableau', 'dbt', 'googlecloud', 'langchain', 'spark', 'postgresql', 'fabric', 'huggingface', 'googlebigquery', 'mcp', 'datafactory', 'crewai', 'sap', 'mlflow', 'awsglue', 'vertexai', 'airbyte', 'langfuse', 'oracle', 'azureai', 'talend'],
@@ -9,7 +8,7 @@ window.PAGE = {
   /* share of our people, in percent */
   floor: { shares: [[59, 'Data and System Engineers'], [24, 'AI Engineers'], [17, 'Solution Designers']], certified: ['50%+', 'Certified'] },
   steps: [
-    { tab: 'Gap', title: 'Fill the Gaps in Your Team', text: 'Tap the skills you are missing.', button: 'Fill My Gap' },
+    { tab: 'Gap', title: 'Fill the Gaps in Your Team', text: '', hint: 'Tap the Skills You Are Missing', button: 'Fill My Gap' },
     { tab: 'People', title: 'We Bring Them Together Three Ways', text: '', button: 'See My Team', beats: [['From Our Bench', 'Skilled people, ready to start'], ['Hired for You', 'AI helps us look, people decide'], ['Trained for You', 'Learning planned around your work']] },
     { tab: 'Team', title: 'How Should They Work With You?', text: '', button: 'Send Me This Team', see: 'Show Me This Team' }
   ],

@@ -1,9 +1,8 @@
 /* BFSI PAGE: everything that changes lives here. The small live pictures are in scenes.js. */
 window.PAGE = {
   ask: 'Ask Us',
-  first: ['capture', 'reconcile', 'anomaly'],      /* tapped by themselves when the page opens */
   steps: [
-    { tab: 'Choose', title: 'Fix What Slows Your Payments', text: 'Experienced specialists in banking, insurance and financial services. Tap what you need.', button: 'Run a Payment' },
+    { tab: 'Choose', title: 'Fix What Slows Your Payments', text: 'Experienced specialists in banking, insurance and financial services.', hint: 'Tap What You Need', button: 'Run a Payment' },
     { tab: 'Watch', title: 'Now Watch One Payment Go Through', text: 'Tap any step to see it again.', button: 'Get a POC Demo' }
   ],
   /* [id, icon, name, one line, picture, words used in the picture] */
